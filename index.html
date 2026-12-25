@@ -5,6 +5,10 @@
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Aguinaldo Scratch</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#b3122e">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;600&display=swap">
 <style>
 *{-webkit-tap-highlight-color:transparent}
@@ -78,6 +82,7 @@ main>#result{position:fixed;z-index:5}
   <select id="who" aria-label="Name"></select>
   <div id="grid"></div>
   <p><small>One scratch only. Your device is recorded.</small></p>
+  <button id="install" hidden>📲 Install app</button>
   <button class="ghost small" id="toAdmin">Admin</button>
 </section>
 
@@ -251,6 +256,10 @@ function snow(parent) {
   parent.prepend(layer);
 }
 snow(document.body); snow($('result'));
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
+let installer = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installer = e; $('install').hidden = false; });
+$('install').onclick = () => { installer.prompt(); installer = null; $('install').hidden = true; };
 function load() {
   pending = null;
   call('get_state', { p_device: deviceId }, s => {

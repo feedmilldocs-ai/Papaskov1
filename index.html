@@ -90,7 +90,7 @@ main>#result{position:fixed;z-index:5}
   <h2 id="head"></h2>
   <div id="box"><div id="prize"><span id="top"></span><span id="amt"></span><span id="bottom"></span></div><canvas id="c" width="760" height="920" hidden></canvas></div>
   <p id="hint" role="status"></p>
-  <p><button id="share" hidden>📤 Share result</button><button class="ghost" id="change">← Change number</button><button class="ghost small" id="toAdmin2">Admin</button></p>
+  <p><button id="share" hidden>📤 Share result</button><button class="ghost" id="home" hidden>🏠 Back to start</button><button class="ghost" id="change">← Change number</button><button class="ghost small" id="toAdmin2">Admin</button></p>
 </section>
 
 <section id="admin" hidden>
@@ -215,7 +215,7 @@ function peek(name, n) {
   $('head').textContent = name + ' #' + n;
   $('top').textContent = $('amt').textContent = $('bottom').textContent = '';
   $('hint').textContent = 'Scratch the card. Once you start, you cannot change it.';
-  $('change').hidden = false; $('toAdmin2').hidden = true;
+  $('change').hidden = false; $('toAdmin2').hidden = true; $('home').hidden = true;
   $('share').hidden = true;
   c.hidden = false; cover();
 }
@@ -227,7 +227,7 @@ function fill(m) {
 }
 function finish() {
   c.hidden = true;
-  $('hint').textContent = ''; $('toAdmin2').hidden = false;
+  $('hint').textContent = ''; $('toAdmin2').hidden = false; $('home').hidden = false;
   prepare();
   if (!$('amt').textContent.startsWith('₱')) return;
   for (let i = 0; i < 40; i++) {
@@ -241,7 +241,7 @@ function finish() {
 function saved(m) {
   pending = null;
   view('result'); fill(m); prepare();
-  c.hidden = true; $('change').hidden = true; $('toAdmin2').hidden = false; $('hint').textContent = '';
+  c.hidden = true; $('change').hidden = true; $('toAdmin2').hidden = false; $('home').hidden = false; $('hint').textContent = '';
 }
 function snow(parent) {
   const layer = document.createElement('div');
@@ -260,20 +260,25 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
 let installer = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installer = e; $('install').hidden = false; });
 $('install').onclick = () => { installer.prompt(); installer = null; $('install').hidden = true; };
-function load() {
-  pending = null;
+function load(home) {
+  pending = null; scratched = false;
   call('get_state', { p_device: deviceId }, s => {
-    if (s.mine) return saved(s.mine);
-    view('pick');
+    if (s.mine && !home) return saved(s.mine);
+    view('pick'); window.scrollTo(0, 0);
+    if (s.mine) say('This phone already scratched. To share this phone, the admin must turn on Shared phone mode.');
     const keep = $('who').value;
     $('who').textContent = '';
     el('option', 'Choose your name', $('who')).value = '';
     s.names.forEach(n => el('option', n, $('who')).value = n);
+    (s.done || []).forEach(n => {
+      const o = el('option', n + ' — already scratched', $('who'));
+      o.value = n; o.disabled = true;
+    });
     $('who').value = s.names.indexOf(keep) < 0 ? '' : keep;
     $('grid').textContent = '';
     for (let i = 1; i <= 100; i++) {
       const b = el('button', i, $('grid'));
-      b.disabled = s.taken.indexOf(i) >= 0;
+      b.disabled = !!s.mine || s.taken.indexOf(i) >= 0;
       b.onclick = () => {
         if ($('who').value) { say(''); return peek($('who').value, i); }
         say('Choose your name first.');
@@ -282,6 +287,7 @@ function load() {
     }
   });
 }
+$('home').onclick = () => { if (!busy) load(true); };
 $('change').onclick = () => { if (!busy) { say(''); pending = null; view('pick'); } };
 
 function commit() {
@@ -379,7 +385,7 @@ function admin(action, value) {
     });
     prizes = r.prizes || null; used = r.picks.map(p => p.n);
     drawAll();
-    $('device').textContent = 'One per device: ' + (r.onePerDevice ? 'ON' : 'OFF');
+    $('device').textContent = '📱 Shared phone mode: ' + (r.onePerDevice ? 'OFF' : 'ON');
   });
 }
 const openAdmin = () => { say(''); view('admin'); $('login').hidden = false; $('panel').hidden = true; };

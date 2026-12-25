@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aguinaldo Scratch</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;600&display=swap">
+<style>
+*{-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:#fff8ea radial-gradient(ellipse at top,#ffffff,#ffe9bd 100%) fixed;color:#4a1018;font:16px/1.45 Inter,system-ui,sans-serif;text-align:center}
+main{max-width:420px;margin:auto;padding:28px 18px}
+h1,h2,h3{font-family:'Playfair Display',Georgia,serif;color:#b3122e;margin:.4em 0}
+h1{font-size:36px;background:linear-gradient(100deg,#b3122e 20%,#f0506a 45%,#b3122e 70%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
+@keyframes shine{to{background-position:-250% 0}}
+.rule{color:#96691c;letter-spacing:.35em;font-size:11px;margin:0 0 18px;text-transform:uppercase}
+.rule:before,.rule:after{content:'';display:inline-block;width:40px;height:1px;background:#b98d3e;vertical-align:middle;margin:0 8px}
+button,input,select{font:inherit;box-sizing:border-box}
+button{font-weight:600;background:linear-gradient(135deg,#f0d694,#b98d3e);color:#2a1206;border:0;border-radius:99px;padding:11px 20px;margin:5px}
+button.ghost{background:#fffaf0;color:#b3122e;border:1px solid #b3122e}
+button.small{padding:5px 14px;font-size:13px}
+input,select{width:100%;padding:14px 16px;margin:6px 0;border-radius:14px;border:1px solid #8a6a35;background:#fff;color:#4a1018}
+[hidden]{display:none!important}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:16px 0}
+#grid button{margin:0;padding:0;aspect-ratio:1;border-radius:14px;background:linear-gradient(160deg,#e0314b,#b3122e);border:1px solid #d9a441;color:#fff3cf;font:600 19px 'Playfair Display',Georgia,serif;box-shadow:0 4px 10px #b3122e40;transition:transform .15s}
+#grid button:active{transform:scale(.9)}
+#grid button:disabled{opacity:.22}
+#result{position:fixed;inset:0;z-index:5;overflow:auto;display:flex;flex-direction:column;justify-content:safe center;align-items:center;padding:20px;background:radial-gradient(ellipse at center,#ffffff,#ffe7b5);animation:zoom .35s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes zoom{from{transform:scale(.3);opacity:0}}
+#result h2{font-size:clamp(30px,11vw,48px);line-height:1.2;margin:0 0 18px;overflow-wrap:anywhere}
+#box{position:relative;width:min(100%,380px);height:min(50vh,440px);flex:none;border-radius:24px;overflow:hidden;background:linear-gradient(#fffaf0,#f1dfb4);color:#3a0a10;outline:2px solid #d9a441;outline-offset:6px;box-shadow:0 18px 40px #8a5a1040;user-select:none}
+#prize{height:100%;display:flex;flex-direction:column;justify-content:center;padding:0 12px}
+#amt{font:700 68px 'Playfair Display',Georgia,serif}
+canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#hint{color:#7a5a40;margin:18px 0 4px}
+.fall{position:fixed;top:-20px;z-index:9;pointer-events:none;animation:fall 3s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+#admin .box{background:#fff;border:1px solid #ead7a8;border-radius:22px;padding:18px;box-shadow:0 10px 30px #8a5a1022}
+#hero{background:linear-gradient(135deg,#b3122e,#7c0a20);color:#fff3cf;border-radius:22px;padding:20px;border:1px solid #d9a441;box-shadow:0 12px 30px #b3122e40}
+#hero small{letter-spacing:.3em;font-size:11px;text-transform:uppercase;opacity:.85}
+#total{color:#fff3cf;font-size:46px;margin:4px 0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stats div{background:#ffffff1a;border-radius:14px;padding:8px}
+.stats b{display:block;font:700 24px 'Playfair Display',Georgia,serif}
+#admin h3{text-align:left;font-size:19px;margin:22px 4px 8px}
+.card{display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border:1px solid #ead7a8;border-radius:18px;padding:12px 14px;margin:8px 0;box-shadow:0 4px 14px #8a5a1018}
+.av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#f0d694,#b98d3e);font:700 18px 'Playfair Display',Georgia,serif;color:#3a1c06}
+.info{flex:1;min-width:0;overflow-wrap:anywhere}
+.card small{display:block;color:#7a5a40;font-size:12px}
+.amt{font:700 20px 'Playfair Display',Georgia,serif;color:#b3122e}
+.empty{color:#7a5a40;font-size:14px}
+.row{display:flex;gap:8px;align-items:center}
+.row input{margin:0;flex:1;min-width:0}
+.row button{margin:0}
+#all{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+#all button{margin:0;font-weight:400;background:#fff;border:1px solid #ead7a8;border-radius:10px;padding:6px 0;color:#7a5a40;font-size:12px}
+#all b{display:block;font-size:14px;color:#4a1018}
+#all button.win{background:linear-gradient(135deg,#fff0bd,#e9c977)}
+#all .used{opacity:.4;text-decoration:line-through}
+.stack button{display:block;width:100%;margin:8px 0}
+.snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+#result .snow{z-index:-1}
+main{position:relative}
+main>*:not(.snow){position:relative;z-index:1}
+main>#result{position:fixed;z-index:5}
+.snow span{position:absolute;top:-40px;animation:drift linear infinite}
+@keyframes drift{25%{transform:translate(18px,27vh) rotate(90deg)}75%{transform:translate(-18px,81vh) rotate(270deg)}to{transform:translate(0,110vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Aguinaldo Scratch</h1>
+<p class="rule">Merry Christmas</p>
+<p id="msg" role="status">Please wait...</p>
+
+<section id="pick" hidden>
+  <select id="who" aria-label="Name"></select>
+  <div id="grid"></div>
+  <p><small>One scratch only. Your device is recorded.</small></p>
+  <button class="ghost small" id="toAdmin">Admin</button>
+</section>
+
+<section id="result" hidden>
+  <h2 id="head"></h2>
+  <div id="box"><div id="prize"><span id="top"></span><span id="amt"></span><span id="bottom"></span></div><canvas id="c" width="760" height="920" hidden></canvas></div>
+  <p id="hint" role="status"></p>
+  <p><button id="share" hidden>📤 Share result</button><button class="ghost" id="change">← Change number</button><button class="ghost small" id="toAdmin2">Admin</button></p>
+</section>
+
+<section id="admin" hidden>
+  <div id="login" class="box">
+    <h2>Admin Login</h2>
+    <input id="user" type="email" placeholder="Admin email" autocomplete="username">
+    <input id="pass" type="password" placeholder="Password" autocomplete="current-password">
+    <button id="enter">Log in</button>
+  </div>
+  <div id="panel" hidden>
+    <div id="hero">
+      <small>Admin Dashboard · Total to give</small>
+      <h2 id="total"></h2>
+      <div class="stats"><div><b id="nDone"></b>scratched</div><div><b id="nLeft"></b>not yet</div></div>
+    </div>
+    <div class="stack"><button id="open100">🎁 100 Numbers</button></div>
+    <div id="box100" hidden>
+      <p class="empty">Tap a number to see its prize.</p>
+      <p id="warn" hidden style="color:#b3122e;font-weight:600">Prizes not loaded. Run update.sql in Supabase SQL Editor, then tap Refresh.</p>
+      <div id="all"></div>
+      <div class="stack"><button class="ghost" id="peekAll">👁 Show all</button><button id="shuffle">🔀 Shuffle</button></div>
+    </div>
+    <h3>Scratched</h3>
+    <div id="done"></div>
+    <h3>Not yet</h3>
+    <div id="pending"></div>
+    <h3>Add a name</h3>
+    <div class="row"><input id="newName" placeholder="New name" maxlength="30"><button id="add">Add</button></div>
+    <h3>Settings</h3>
+    <div class="stack"><button class="ghost" id="refresh">↻ Refresh</button><button class="ghost" id="device"></button><button id="round">Clear all (new round)</button></div>
+  </div>
+  <button class="ghost small" id="back">Log out and go back</button>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// PALITAN: Supabase > Project Settings > API. Anon/publishable key LANG, huwag ang service_role/secret.
+const SUPABASE_URL = 'https://gsifamtzazlcbhjlybib.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_sXFPOmQK5za5EJRGXX1zpg_kPEt-ThF';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+const c = $('c'), x = c.getContext('2d');
+let deviceId = '';
+try { deviceId = localStorage.getItem('did') || ''; } catch (e) {}
+if (!deviceId) {
+  deviceId = Math.random().toString(36).slice(2, 10);
+  try { localStorage.setItem('did', deviceId); } catch (e) {}
+}
+function deviceName() {
+  const u = navigator.userAgent;
+  const os = /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) ? 'iPad' : /Android/.test(u) ? 'Android' : /Windows/.test(u) ? 'Windows' : /Mac/.test(u) ? 'Mac' : 'Other';
+  const br = /FBAN|FBAV|Messenger/.test(u) ? 'Messenger/FB' : /Edg/.test(u) ? 'Edge' : /SamsungBrowser/.test(u) ? 'Samsung' : /Chrome|CriOS/.test(u) ? 'Chrome' : /Safari/.test(u) ? 'Safari' : 'browser';
+  return os + ' · ' + br + ' · ' + screen.width + 'x' + screen.height;
+}
+const view = id => ['pick', 'result', 'admin'].forEach(s => $(s).hidden = s !== id);
+const say = t => $('msg').textContent = t || '';
+// Mga mensahe mula sa database, isinasalin sa English.
+const EN = {
+  'Wala sa listahan ang pangalan.': 'That name is not on the list.',
+  'Naka-scratch na ang pangalang ito.': 'This name has already scratched.',
+  'May kumuha na ng numerong ito.': 'This number is already taken.',
+  'Maling numero.': 'Invalid number.',
+  'Hindi ka admin.': 'You are not an admin.'
+};
+async function call(fn, args, ok) {
+  say('Please wait...');
+  try {
+    const { data, error } = await sb.rpc(fn, args);
+    if (error) throw error;
+    say(EN[data.error] || data.error); ok(data);
+  } catch (e) {
+    say('Cannot connect. Please try again.');
+    if (fn === 'scratch') { busy = false; $('change').hidden = false; $('hint').textContent = 'Cannot connect. Touch the card again.'; }
+  }
+}
+function el(tag, text, parent) {
+  const e = document.createElement(tag);
+  e.textContent = text;
+  parent.appendChild(e);
+  return e;
+}
+const peso = a => a ? '₱' + a.toLocaleString() : 'BOKYA';
+
+// Larawan ng resulta: inihahanda agad para diretso ang share kapag pinindot.
+let shot = null;
+function prepare() {
+  const k = document.createElement('canvas');
+  k.width = 1080; k.height = 1350;
+  const g = k.getContext('2d');
+  g.fillStyle = '#b3122e'; g.fillRect(0, 0, 1080, 1350);
+  g.textAlign = 'center';
+  g.fillStyle = '#e3c27c';
+  g.font = '700 76px "Playfair Display", Georgia'; g.fillText('Aguinaldo Scratch', 540, 110);
+  g.fillStyle = '#ffffff'; g.font = '700 110px "Playfair Display", Georgia'; g.fillText($('head').textContent, 540, 300, 900);
+  g.fillStyle = '#f8ecd0'; g.fillRect(90, 410, 900, 800);
+  g.fillStyle = '#3a0a10';
+  g.font = '60px Inter, sans-serif'; g.fillText($('top').textContent, 540, 600, 840);
+  g.font = '700 230px "Playfair Display", Georgia'; g.fillText($('amt').textContent, 540, 890, 840);
+  g.font = '54px Inter, sans-serif'; g.fillText('Merry Christmas! 🎄', 540, 1080);
+  shot = null;
+  k.toBlob(b => { shot = new File([b], 'aguinaldo.png', { type: 'image/png' }); $('share').hidden = false; });
+}
+$('share').onclick = async () => {
+  if (navigator.canShare && navigator.canShare({ files: [shot] })) {
+    try { await navigator.share({ files: [shot] }); } catch (e) {
+      if (e.name !== 'AbortError') download();
+    }
+  } else download();
+};
+function download() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(shot); a.download = shot.name;
+  document.body.appendChild(a); a.click(); a.remove();
+  $('hint').textContent = 'Picture saved. Send it from your Gallery or Downloads.';
+}
+
+// Hindi pa naka-save ang pili hangga't hindi hinahawakan ang card.
+let pending = null, busy = false, scratched = false;
+function peek(name, n) {
+  pending = { name: name, n: n }; scratched = false;
+  view('result');
+  $('head').textContent = name + ' #' + n;
+  $('top').textContent = $('amt').textContent = $('bottom').textContent = '';
+  $('hint').textContent = 'Scratch the card. Once you start, you cannot change it.';
+  $('change').hidden = false; $('toAdmin2').hidden = true;
+  $('share').hidden = true;
+  c.hidden = false; cover();
+}
+function fill(m) {
+  $('head').textContent = m.name + ' #' + m.n;
+  $('top').textContent = m.amt ? 'Congratulations 🎉' : 'Sorry, try again next year!';
+  $('amt').textContent = peso(m.amt);
+  $('bottom').textContent = 'Merry Christmas!';
+}
+function finish() {
+  c.hidden = true;
+  $('hint').textContent = ''; $('toAdmin2').hidden = false;
+  prepare();
+  if (!$('amt').textContent.startsWith('₱')) return;
+  for (let i = 0; i < 40; i++) {
+    const s = el('span', ['🎉', '✨', '🎄', '⭐'][i % 4], document.body);
+    s.className = 'fall';
+    s.style.left = Math.random() * 95 + 'vw';
+    s.style.animationDelay = Math.random() + 's';
+    setTimeout(() => s.remove(), 4500);
+  }
+}
+function saved(m) {
+  pending = null;
+  view('result'); fill(m); prepare();
+  c.hidden = true; $('change').hidden = true; $('toAdmin2').hidden = false; $('hint').textContent = '';
+}
+function snow(parent) {
+  const layer = document.createElement('div');
+  layer.className = 'snow'; layer.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < 28; i++) {
+    const tree = i % 6 === 0;
+    const s = el('span', tree ? '🎄' : '❄\uFE0E', layer);
+    const t = 9 + Math.random() * 10;
+    s.style.cssText = 'left:' + Math.random() * 100 + '%;font-size:' + (12 + Math.random() * 14) + 'px;color:' + (i % 2 ? '#c99a3d' : '#8fb4d6') +
+      ';opacity:' + (tree ? .45 : .7) + ';animation-duration:' + t + 's;animation-delay:-' + Math.random() * t + 's';
+  }
+  parent.prepend(layer);
+}
+snow(document.body); snow($('result'));
+function load() {
+  pending = null;
+  call('get_state', { p_device: deviceId }, s => {
+    if (s.mine) return saved(s.mine);
+    view('pick');
+    const keep = $('who').value;
+    $('who').textContent = '';
+    el('option', 'Choose your name', $('who')).value = '';
+    s.names.forEach(n => el('option', n, $('who')).value = n);
+    $('who').value = s.names.indexOf(keep) < 0 ? '' : keep;
+    $('grid').textContent = '';
+    for (let i = 1; i <= 100; i++) {
+      const b = el('button', i, $('grid'));
+      b.disabled = s.taken.indexOf(i) >= 0;
+      b.onclick = () => {
+        if ($('who').value) { say(''); return peek($('who').value, i); }
+        say('Choose your name first.');
+        $('who').focus(); window.scrollTo(0, 0);
+      };
+    }
+  });
+}
+$('change').onclick = () => { if (!busy) { say(''); pending = null; view('pick'); } };
+
+function commit() {
+  busy = true; $('change').hidden = true; $('hint').textContent = 'Please wait...';
+  call('scratch', { p_name: pending.name, p_n: pending.n, p_device: deviceId, p_device_name: deviceName() }, r => {
+    busy = false;
+    if (!r.mine) return load();
+    pending = null; scratched = true;
+    fill(r.mine);
+    $('hint').textContent = 'Keep scratching!';
+  });
+}
+
+let down = false, last = null;
+function cover() {
+  x.globalCompositeOperation = 'source-over';
+  const g = x.createLinearGradient(0, 0, 760, 920);
+  ['#7d5c22', '#f7e2a3', '#b98d3e', '#fff0bd', '#7d5c22'].forEach((col, i) => g.addColorStop(i / 4, col));
+  x.fillStyle = g; x.fillRect(0, 0, 760, 920);
+  x.strokeStyle = '#5a3d12'; x.lineWidth = 4; x.strokeRect(34, 34, 692, 852);
+  x.fillStyle = '#3a1c06'; x.textAlign = 'center';
+  x.font = 'bold 190px Georgia'; x.fillText(pending.n, 380, 440);
+  x.font = 'bold 54px Georgia'; x.fillText('Scratch here', 380, 600);
+}
+function rub(e) {
+  if (!down || !scratched) return;
+  const r = c.getBoundingClientRect();
+  const p = [(e.clientX - r.left) * 760 / r.width, (e.clientY - r.top) * 920 / r.height];
+  x.globalCompositeOperation = 'destination-out'; x.lineWidth = 100; x.lineCap = 'round';
+  x.beginPath(); x.moveTo(...(last || p)); x.lineTo(p[0] + .1, p[1]); x.stroke();
+  last = p;
+}
+c.onpointerdown = e => {
+  down = true; last = null; c.setPointerCapture(e.pointerId);
+  if (pending && !busy) commit();
+  rub(e);
+};
+c.onpointermove = rub;
+c.onpointerup = c.onpointercancel = () => {
+  down = false;
+  if (!scratched) return;
+  const d = x.getImageData(0, 0, 760, 920).data;
+  let k = 0, a = 0;
+  for (let i = 3; i < d.length; i += 64) { a++; if (!d[i]) k++; }
+  if (k / a > .45) finish();
+};
+
+let prizes = null, used = [];
+const open_ = new Set();
+function drawAll() {
+  $('warn').hidden = !!prizes;
+  $('peekAll').disabled = !prizes;
+  $('all').textContent = '';
+  for (let n = 1; n <= 100; n++) {
+    const d = el('button', '#' + n, $('all'));
+    const amt = prizes && prizes[n - 1];
+    const shown = prizes && open_.has(n);
+    el('b', shown ? (amt ? '₱' + amt.toLocaleString() : 'Bokya') : '?', d);
+    d.className = (shown && amt ? 'win' : '') + (used.includes(n) ? ' used' : '');
+    d.onclick = () => { open_.has(n) ? open_.delete(n) : open_.add(n); drawAll(); };
+  }
+  $('peekAll').textContent = open_.size === 100 ? 'Hide all' : '👁 Show all';
+}
+function admin(action, value) {
+  call('admin_action', { p_action: action, p_value: value || '' }, r => {
+    if (r.error) return;
+    $('login').hidden = true; $('panel').hidden = false;
+    const left = r.names.filter(n => !r.picks.some(p => p.name === n));
+    $('total').textContent = '₱' + r.picks.reduce((s, p) => s + p.amt, 0).toLocaleString();
+    $('nDone').textContent = r.picks.length; $('nLeft').textContent = left.length;
+    $('done').textContent = ''; $('pending').textContent = '';
+    const row = (parent, name) => {
+      const d = el('div', '', parent); d.className = 'card';
+      el('span', name.charAt(0).toUpperCase(), d).className = 'av';
+      const info = el('div', '', d); info.className = 'info';
+      return [d, info];
+    };
+    if (!r.picks.length) el('p', 'No one has scratched yet.', $('done')).className = 'empty';
+    r.picks.forEach(p => {
+      const [d, info] = row($('done'), p.name);
+      el('b', p.name + ' #' + p.n, info);
+      el('small', p.time, info);
+      el('small', p.device + ' · ID ' + p.deviceId, info);
+      const b = el('button', 'Clear', info);
+      b.className = 'ghost small';
+      b.onclick = () => confirm('Clear the scratch of ' + p.name + '? They can scratch again.') && admin('undo', p.name);
+      el('span', peso(p.amt), d).className = 'amt';
+    });
+    left.forEach(n => {
+      const [d, info] = row($('pending'), n);
+      el('b', n, info);
+      const b = el('button', 'Remove', d);
+      b.className = 'ghost small';
+      b.onclick = () => admin('remove', n);
+    });
+    prizes = r.prizes || null; used = r.picks.map(p => p.n);
+    drawAll();
+    $('device').textContent = 'One per device: ' + (r.onePerDevice ? 'ON' : 'OFF');
+  });
+}
+const openAdmin = () => { say(''); view('admin'); $('login').hidden = false; $('panel').hidden = true; };
+$('toAdmin').onclick = $('toAdmin2').onclick = openAdmin;
+$('enter').onclick = async () => {
+  const { error } = await sb.auth.signInWithPassword({ email: $('user').value.trim(), password: $('pass').value });
+  if (error) return say('Wrong email or password.');
+  admin('list');
+};
+$('add').onclick = () => { admin('add', $('newName').value); $('newName').value = ''; };
+const show100 = on => { $('box100').hidden = !on; $('open100').textContent = on ? '✕ Close 100 Numbers' : '🎁 100 Numbers'; };
+$('open100').onclick = () => show100($('box100').hidden);
+$('peekAll').onclick = () => {
+  const all = open_.size < 100;
+  open_.clear();
+  if (all) for (let n = 1; n <= 100; n++) open_.add(n);
+  drawAll();
+};
+$('shuffle').onclick = () => confirm('Shuffle the numbers not yet taken?') && admin('shuffle');
+$('refresh').onclick = () => admin('list');
+$('device').onclick = () => admin('device');
+$('round').onclick = () => confirm('This clears all scratches and reshuffles. Are you sure?') && admin('newRound');
+$('back').onclick = async () => { $('pass').value = ''; open_.clear(); show100(false); prizes = null; $('all').textContent = ''; await sb.auth.signOut(); load(); };
+load();
+</script>
+</body>
+</html>
